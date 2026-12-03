@@ -82,6 +82,11 @@ export async function verificarArchivoLocal(uri, { tipo = 'IMAGEN', tamanoEspera
       continue;
     }
     if (tamanoEsperado && size < tamanoEsperado) {
+      // Una imagen recomprimida pesa menos que el original: si tiene su
+      // marcador de fin está completa y se acepta.
+      if (tipo === 'IMAGEN' && (await imagenCompleta(uri, size))) {
+        return { ok: true, size };
+      }
       ultimoMotivo = 'El archivo de la foto todavía se está guardando.';
       continue;
     }

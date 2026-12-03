@@ -602,9 +602,13 @@ export function useAuditoria(idAud) {
     const nombre = asset.fileName ?? asset.name ?? asset.uri.split('/').pop();
 
     // 1. El archivo debe existir, pesar > 0 y estar completo antes de usarlo.
+    // El tamaño esperado solo aplica a documentos: en Android, con quality < 1,
+    // el picker recomprime la imagen y asset.fileSize puede ser el del original
+    // (más pesado), así que la comparación nunca pasaría. Para imágenes basta
+    // con el chequeo del marcador de fin JPEG/PNG.
     const check = await verificarArchivoLocal(asset.uri, {
       tipo: tipoEv,
-      tamanoEsperado: asset.fileSize ?? asset.size,
+      tamanoEsperado: tipoEv === 'DOCUMENTO' ? (asset.fileSize ?? asset.size) : undefined,
     });
     if (!check.ok) {
       setSnackbar(`${check.motivo} Vuelve a tomarla o elegirla.`);
